@@ -1,0 +1,42 @@
+:root{
+  --bg:#f7f4ee; --kort:#ffffff; --fg:#1d1b18; --muted:#6b665e; --linje:#e4ded3;
+  --accent:#a4161a; --accent2:#c8902e;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#14120f; --kort:#1e1b17; --fg:#eeeae3; --muted:#a39d93; --linje:#2f2b25;
+         --accent:#ec6b5e; --accent2:#e9b44c; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+a{color:var(--accent)}
+.side{max-width:720px;margin:0 auto;padding:28px 16px 64px}
+header.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  padding-bottom:16px;border-bottom:1px solid var(--linje);margin-bottom:32px}
+header.top a.navn{font-weight:700;font-size:1.05em;color:var(--fg);text-decoration:none;letter-spacing:.01em}
+header.top nav a{color:var(--muted);text-decoration:none;font-size:.92em;margin-left:14px}
+header.top nav a:hover{color:var(--fg)}
+h1{font-size:2em;line-height:1.15;margin:.2em 0 .4em}
+h2{font-size:1.15em;margin:2em 0 .4em}
+.m{color:var(--muted);font-size:.92em}
+.intro{font-size:1.15em;color:var(--muted);margin-bottom:36px}
+.apps{display:grid;gap:16px}
+.app{display:flex;gap:16px;align-items:center;background:var(--kort);border:1px solid var(--linje);
+  border-radius:18px;padding:16px;text-decoration:none;color:var(--fg)}
+.app:hover{border-color:var(--muted)}
+.app img{width:72px;height:72px;border-radius:16px;flex:none}
+.app b{display:block;font-size:1.1em}
+.app span{color:var(--muted);font-size:.95em}
+.helt{display:flex;gap:24px;align-items:center;margin-bottom:12px}
+.helt img.ikon{width:96px;height:96px;border-radius:22px;flex:none}
+.skud{display:block;width:100%;max-width:300px;border-radius:28px;border:1px solid var(--linje);margin:28px auto}
+.knapper{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.knap{display:inline-block;padding:10px 16px;border-radius:999px;border:1px solid var(--linje);
+  background:var(--kort);color:var(--fg);text-decoration:none;font-size:.95em}
+.knap:hover{border-color:var(--muted)}
+.knap.hoved{background:var(--accent);border-color:var(--accent);color:#fff}
+ul{padding-left:1.2em}
+hr{border:0;border-top:1px solid var(--linje);margin:40px 0}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--linje);color:var(--muted);font-size:.85em}
+@media (max-width:480px){ h1{font-size:1.6em} .helt{gap:16px} .helt img.ikon{width:72px;height:72px} }
