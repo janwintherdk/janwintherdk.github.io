@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["XVNR4XTSGV.dk.jw.crewtalk"],
+        "components": [
+          { "/": "/tkl/*", "comment": "TKLbyW crew-invitationer" }
+        ]
+      }
+    ]
+  }
+}
