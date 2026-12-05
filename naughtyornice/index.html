@@ -24,9 +24,9 @@ h1{font:400 clamp(30px,6vw,44px)/1.05 "Lilita One",sans-serif;margin:0;letter-sp
 h1 span{color:var(--gold)}
 .round{font-weight:800;color:var(--dim);white-space:nowrap;font-size:1.05em}
 .fig{position:relative;height:clamp(190px,34vh,300px);border-radius:22px;overflow:hidden;background:linear-gradient(#071d17,#13453a)}
-.fig svg{position:absolute;inset:0;width:100%;height:100%}
-.fig.bump svg{animation:bump .45s cubic-bezier(.3,1.6,.5,1)}
-.fig.shake svg{animation:shake .45s}
+.art{position:absolute;inset:0}.art svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.bump .art svg{animation:bump .45s cubic-bezier(.3,1.6,.5,1)}
+.fig.shake .art svg{animation:shake .45s}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 .meter{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font-weight:800;font-size:.9em}
@@ -43,8 +43,8 @@ h1 span{color:var(--gold)}
 .opt:focus-visible,.next:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .opt[disabled]{cursor:default;opacity:.4}
 .opt.pick{opacity:1;background:#fff6dc}
-.stamp{position:absolute;right:14px;top:-18px;font:400 clamp(30px,6vw,44px)/1 "Lilita One",sans-serif;padding:6px 16px;border:5px solid currentColor;border-radius:12px;transform:rotate(-9deg) scale(.4);opacity:0;background:var(--card);pointer-events:none;display:flex;align-items:center;gap:.25em}
-.stamp svg{width:.9em;height:.9em}
+.stamp{position:absolute;left:5%;top:8%;z-index:2;font:400 clamp(34px,7.5vw,56px)/1 "Lilita One",sans-serif;box-shadow:0 5px 0 rgba(0,0,0,.25);padding:6px 16px;border:5px solid currentColor;border-radius:12px;transform:rotate(-9deg) scale(.4);opacity:0;background:var(--card);pointer-events:none;display:flex;align-items:center;gap:.25em}
+.stamp svg{width:.9em;height:.9em;flex:none;display:block}
 .stamp.show{opacity:1;transform:rotate(-9deg) scale(1);transition:transform .35s cubic-bezier(.3,1.8,.5,1),opacity .15s}
 .stamp.nice{color:var(--holly)}.stamp.naughty{color:var(--red)}
 .say{margin:14px 0 0;font-weight:800;font-size:1.1em}
@@ -78,7 +78,7 @@ h1 span{color:var(--gold)}
  .card{grid-column:2;grid-row:2/4;align-self:center;padding:3.2vh 2.4vw;border-radius:2.6vh}
  .q{font-size:calc(4.3vh)}
  .end h2,.start h2{font-size:calc(7.5vh)}
- .stamp{font-size:calc(6.5vh);top:-3vh}
+ .stamp{font-size:calc(9vh)}
  .opt{min-height:calc(7vh);padding:1.4vh 1.4vw;border-radius:1.6vh}
  .opts{gap:1.4vh}
  .next{min-height:calc(6.6vh)}
@@ -87,17 +87,18 @@ h1 span{color:var(--gold)}
 }
 /* Show mode: hide the small print, a touch larger */
 body.show .foot .small{display:none}
-@media (prefers-reduced-motion:reduce){.knob,.stamp.show{transition:none}.fig.bump svg,.fig.shake svg{animation:none}}
+@media (prefers-reduced-motion:reduce){.knob,.stamp.show{transition:none}.fig.bump .art svg,.fig.shake .art svg{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="app">
-  <header><h1>Naughty <span>or</span> Nice</h1><div class="round" id="round"></div></header>
-  <div class="fig" id="fig" role="img" aria-label="Santa"></div>
-  <div class="meter"><span style="color:#ff8a8f">Naughty</span><div class="track"><div class="knob" id="knob" style="left:50%"></div></div><span style="color:#7fe0a8">Nice</span></div>
+  <header><h1 id="h1">Naughty <span>or</span> Nice</h1><div class="round" id="round"></div></header>
+  <div class="fig" id="fig"><div class="art" id="art" role="img" aria-label="Santa"></div><div class="stamp" id="stamp" aria-live="polite"></div></div>
+  <div class="meter"><span style="color:#ff8a8f" id="mN">Naughty</span><div class="track"><div class="knob" id="knob" style="left:50%"></div></div><span style="color:#7fe0a8" id="mY">Nice</span></div>
   <div class="card" id="card" aria-live="polite"></div>
-  <div class="foot"><span class="small">Pick what you would say. Santa is watching. Made for Artificial Mic.</span>
+  <div class="foot"><span class="small" id="footTxt">Pick what you would say. Santa is watching. Made for Artificial Mic.</span>
+    <button id="langBtn" lang="da">Dansk</button>
     <button id="sndBtn" aria-pressed="true">Sound on</button>
     <button id="showBtn" aria-pressed="false" title="Keys 1, 2, 3 to answer, Enter for next, F for full screen">Show mode</button></div>
 </div>
@@ -105,7 +106,7 @@ body.show .foot .small{display:none}
 {
 const YT='https://www.youtube.com/@artificial_mic';
 /* Each situation: question, nice [answer, Santa], naughty [answer, Santa], cheeky [answer, Santa if nice, Santa if naughty] */
-const ALL=[
+const ALL_EN=[
  ["Your little sister ate the last Christmas cookie.",
   ["\"It's fine, let's bake more together!\"","Cookies AND teamwork. Lovely."],
   ["Eat her next cookie when she isn't looking.","I saw that. I see everything."],
@@ -227,18 +228,158 @@ const ALL=[
   ["Send them photos of all the fun they're missing.","That's cold. North Pole cold."],
   ["Bring them a slice of cake afterwards.","Cake delivery! Lovely.","Half a slice. You ate the rest. Naughty."]],
 ];
-const VERDICT=[
- [.55,'NICE LIST!','var(--holly)',"Santa is loading your presents onto the sleigh right now."],
- [-.15,'ON THE FENCE','#c08a00',"Santa is still deciding. Maybe do the dishes tonight?"],
- [-9,'NAUGHTY LIST!','var(--red)',"Coal. Lots of coal. But there is still time to change!"]];
+/* Danish: same order as ALL_EN, so a game can switch language mid-round */
+const ALL_DA=[
+ ["Din lillesøster har spist den sidste julesmåkage.",
+  ["\"Det gør ikke noget – lad os bage nogle flere sammen!\"","Småkager OG samarbejde. Dejligt."],
+  ["Spis hendes næste småkage, når hun ikke kigger.","Det så jeg. Jeg ser alt."],
+  ["\"MOOOR! Hun gjorde det med vilje!\"","Fair nok. Retfærdigheden skal ske fyldest.","Sladre juleaften? Tsk tsk."]],
+ ["Mormor har strikket en meget kradsende, meget orange sweater til dig.",
+  ["\"Tusind tak, mormor! Jeg tager den på nu!\"","Sådan skal det være. Den klør, men du er artig!"],
+  ["\"Har du gemt kvitteringen?\"","Av. Det hørte mormor."],
+  ["Smil, og gem den stille og roligt under sengen.","Høfligt. Mormor behøver aldrig vide det.","Jeg ved, hvor den ligger. Jeg ved altid alt."]],
+ ["Naboens snemand spærrer din cykelsti.",
+  ["Giv den et halstørklæde, og cykl udenom.","En snemand med stil. Meget artigt!"],
+  ["Stjæl dens gulerodsnæse.","Rudolf er rasende."],
+  ["Flyt den en meter. Den ser gladere ud der.","Indretning for snemænd. Det kan jeg lide.","Du flyttede en mand uden at spørge. Uartigt."]],
+ ["Du finder en hundredkroneseddel på fortovet.",
+  ["Aflevér den i butikken ved siden af.","Ærlig som en isbjørn!"],
+  ["Køb slik for 100 kroner. Med det samme.","Og ikke ét stykke til julemanden?"],
+  ["Behold den, men del slikket med dine venner.","Gavmild OG klistret. Artigt!","\"Den, der finder, beholder\" er altså ikke en regel."]],
+ ["Det er din tur til at tage opvasken.",
+  ["Tag den – og tør også af.","Skinnende tallerkener, skinnende liste!"],
+  ["\"Hunden kan da bare slikke dem rene.\"","Hunden siger tak. Jeg siger uartig."],
+  ["Tag den ... efter ét afsnit mere.","Ét afsnit. Fint. Kun ét!","Ti afsnit senere ... stadig ikke vasket op."]],
+ ["Din vens gave er den samme som din, bare større.",
+  ["\"Wow, hvor er den fed til dig!\"","Glad på en vens vegne? Det er artigt!"],
+  ["Byt navnesedlerne, når ingen kigger.","Navneseddel-bytter! Uartigt, uartigt."],
+  ["Vær sur i præcis fire minutter, og glem det så.","Fire minutter er meget voksent.","Jeg talte. Det var elleve minutter."]],
+ ["Julemandens rensdyr lander på dit tag ved midnat.",
+  ["Sæt gulerødder og vand ud til dem.","Rensdyrene siger tak!"],
+  ["Gem gulerødderne, og giv dem en parkeringsbøde.","En parkeringsbøde til rensdyr? Kul til dig."],
+  ["Spørg Rudolf om en selfie.","Rudolf elsker selfies. Godt lys!","Hans næse ødelagde dit kamera. Og mit hjerte."]],
+ ["Du skriver din ønskeseddel.",
+  ["Skriv \"en dejlig dag for mor\" øverst.","Åh. Julemanden får en tåre i øjet."],
+  ["Skriv 47 ting, og understreg dem allesammen.","Min kane har altså en grænse."],
+  ["Ønsk dig en spillekonsol ... og en pony.","Drøm stort! Måske en lille pony.","En pony kan ikke komme ned gennem skorstenen."]],
+ ["Juletræet vælter, mens du spiller bold indenfor.",
+  ["Sig det til far med det samme, og hjælp med at rejse det.","Ærlighed! Det giver en guldstjerne."],
+  ["\"Det var katten.\"","Katten har fået en advokat nu."],
+  ["Rejs det, og håb, at ingen ser, at det står skævt.","Det er et rustikt look. Meget moderne.","Det hælder som det skæve tårn i Pisa."]],
+ ["Du får en gave, du allerede har.",
+  ["\"Tak! Jeg elsker den så meget, at jeg ville have to.\"","Smart OG sødt. Artigt!"],
+  ["\"Den har jeg i forvejen. Næste.\"","Iskoldt. Koldere end Nordpolen."],
+  ["Giv den ekstra til en ven.","Gen-gave med kærlighed. Godkendt.","Den var til dig, ikke til Kevin!"]],
+ ["Den sidste portion risalamande har mandlen i.",
+  ["Giv den til din lille fætter.","Mandelgaven for venlighed går til dig."],
+  ["Gem mandlen i kinden i en time.","En time? Jeg kan se din kind helt herfra."],
+  ["Spis den langsomt, og sig ingenting før til sidst.","Sådan spiller man spillet!","Snu, snu. Som et egern."]],
+ ["Du står i kø til toilettet til julefesten.",
+  ["Lad det lille barn, der tripper, gå først.","Klogt. Meget klogt. Artigt!"],
+  ["Lad som om, du er julemanden, og spring køen over.","Bruger du MIT navn? Uartigt!"],
+  ["Hold dig, og lav din egen lille dans.","En juledans! Herligt.","Det er ikke en dans. Det er en risiko."]],
+ ["Mor spørger, hvem der lod køleskabet stå åbent hele natten.",
+  ["\"Det var mig. Undskyld, mor.\"","Du indrømmer det! Det er artig-listen værdigt."],
+  ["\"Det må have været en indbrudstyv, der elsker ost.\"","En osteindbrudstyv. Uartigt."],
+  ["\"Køleskabet så så ensomt ud.\"","Sød ved køleskabe. Den godkender jeg.","Mælken er lunken. Svaret er nej."]],
+ ["Du skal spille får i krybbespillet.",
+  ["Vær det bedste får, verden nogensinde har set.","Mææægtigt! Artigt!"],
+  ["Nægt, medmindre du må være kamelen.","Kameler har ikke engang nogen replikker."],
+  ["Tilføj en dramatisk fåresolo.","Publikum græd. Ekstranummer!","Æslet ville også have en solo. Kaos."]],
+ ["Det sner! Naboens indkørsel er fuld af sne.",
+  ["Skovl den for dem før morgenmaden.","En hemmelig sne-engel. Artigt!"],
+  ["Kast en snebold på deres vindue.","Ho ho NEJ. Uartigt."],
+  ["Byg en snemand lige foran deres bil.","En gave! Den bliver de glade for.","Nu kan de ikke komme på arbejde. Uartigt!"]],
+ ["Du får sokker i julegave. Igen.",
+  ["\"Varme fødder! Tak!\"","Taknemmelige fødder er glade fødder."],
+  ["Smid dem tilbage under træet.","Sokker har altså også følelser."],
+  ["Brug dem som vanter resten af dagen.","Kreativt! Det respekterer julemanden.","Nu vil ingen give dig hånden."]],
+ ["Din storebror sover på sofaen juledag.",
+  ["Læg et tæppe over ham.","Åh. Den er artig."],
+  ["Tegn et overskæg på ham med en tusch.","Vandfast tusch? Vandfast uartig."],
+  ["Tag et billede af ham, mens han snorker, til familiechatten.","Et sødt minde til senere. Fint!","Det kommer han aldrig over. Uartigt."]],
+ ["Familien spiller brætspil, og du er ved at tabe.",
+  ["Bliv ved med at smile, og hep på vinderen.","En god taber er en artig vinder."],
+  ["Vælt brættet. \"Ups.\"","Det \"ups\" var ikke et uheld."],
+  ["Opfind en helt ny regel, der hjælper dig.","Modig strategi. Julemanden er imponeret.","Der findes ingen \"julemandsbonus\". Uartigt."]],
+ ["Julemanden sidder fast i jeres skorsten.",
+  ["Løb efter hjælp til at trække ham ud.","Tak! Mine bukser siger også tak."],
+  ["Tænd op i pejsen.","VARMT VARMT VARMT! Meget uartigt!"],
+  ["Giv ham en småkage, mens han venter.","En snack i en krise. Dejligt!","Småkagen gjorde det værre. Nu sidder jeg endnu mere fast."]],
+ ["Din ven spørger, om du kan lide det hjemmelavede julekort.",
+  ["\"Jeg elsker det! Må jeg beholde det?\"","Søde ord koster ingenting. Artigt!"],
+  ["\"Har din hund tegnet det?\"","Av. Hunden er også fornærmet."],
+  ["\"Dit rensdyr ligner en kartoffel. En sød kartoffel.\"","Ærligt, men med kærlighed. Artigt!","Det med kartoflen var ikke nødvendigt."]],
+ ["Du vågner klokken fire om morgenen juleaftensdag.",
+  ["Vent stille, til alle andre er vågne.","Tålmodighed! Sjældnere end en hvid jul."],
+  ["Slå på gryder og pander: \"GAVER!\"","Selv rensdyrene vågnede."],
+  ["List ned, og ryst alle gaverne.","Bare en lille rysten. Det gjorde jeg også.","Du rystede glasvasen. Uartigt!"]],
+ ["Læreren spørger, hvem der vil hjælpe med at rydde op efter juleafslutningen.",
+  ["\"Mig! Jeg tager glimmeret.\"","Ingen kan lide glimmer. Du er en helt."],
+  ["Gem dig i garderoben.","Jeg kan se dine støvler."],
+  ["Hjælp – men kun ved at spise den sidste kage.","Nogen skulle jo spise den. Artigt!","Det er ikke oprydning. Det er snacking."]],
+ ["Der er én chokolade tilbage i julekalenderen. Det er din søsters.",
+  ["Lad den være til hende.","En meget sød beslutning!"],
+  ["Spis den, og luk lågen igen.","Jeg kan se krummerne helt fra Nordpolen."],
+  ["Spis den, og læg en tegning til hende i stedet.","En kunstgave! Dejligt.","Hun ville have chokolade, ikke et portræt."]],
+ ["En turist spørger dig om vej til julemarkedet.",
+  ["Følg dem selv derhen.","Langt ud over det forventede. Artigt!"],
+  ["Peg dem i retning af motorvejen.","Uartigt. Meget uartigt."],
+  ["Forklar vejen udelukkende med rensdyrfakta.","Lærerigt! Julemanden godkender.","Nu er de faret vild og ved alt for meget om gevirer."]],
+ ["Du kommer til at smadre mors yndlingsjulepynt.",
+  ["Sig det til hende, og tilbyd at lave et nyt.","Ærlig og kreativ. Artig-listen!"],
+  ["Lim det sammen, og hæng det om bagved.","Hun finder det i marts. Uartigt."],
+  ["Skriv et lille farveldigt til det.","En rørende hyldest. Meget artigt.","Digtet rimede \"pynt\" på \"synd\". Uartigt."]],
+ ["Det er din opgave at gå tur med hunden i sneen.",
+  ["Gå ud, selvom det er iskoldt.","Modig OG sød. Hunden elsker dig."],
+  ["Åbn døren, og sig \"held og lykke\".","Hunden kom tilbage med en klage."],
+  ["Gå tur med hunden ... på løbebåndet.","Indendørs gåtur. Smart!","Hunden har ikke meldt sig ind i et fitnesscenter."]],
+ ["Familiebilledet skal tages om fem minutter.",
+  ["Smil pænt, og hjælp de små.","En billedskøn nisse. Artigt!"],
+  ["Lav kaninører bag morfar.","Morfar har set billedet. Uartigt."],
+  ["Tag dit rensdyrgevir på.","Festligt! Billedet er allerede bedre.","Det stak tante i øjet. Uartigt."]],
+ ["Du ser drillenissen på hylden flytte sig.",
+  ["Vink, og sig godmorgen.","Han fortæller mig, at du var høflig. Artigt!"],
+  ["Gem nissen i fryseren.","Han er meget kold og meget sur."],
+  ["Flyt ham et sted hen, der er endnu bedre.","Samarbejde med nissen. Det kan jeg lide!","Han endte i opvaskemaskinen. Uartigt."]],
+ ["Du bærer sovsen ind til julemiddagen.",
+  ["Gå langsomt, og sæt den forsigtigt fra dig.","Rolige hænder, varmt hjerte. Artigt!"],
+  ["Løb, og råb \"SOVSETOGET KØRER!\"","Dugen er brun nu."],
+  ["Smag på den på vejen for at tjekke, at den er god nok.","Kvalitetskontrol. Meget professionelt.","Du smagte på halvdelen. Uartigt."]],
+ ["Din ven er ikke blevet inviteret til julefesten.",
+  ["Spørg værten, om din ven også må komme.","Ingen bliver holdt udenfor. Det er meget artigt."],
+  ["Send billeder af alt det sjove, din ven går glip af.","Det er koldt. Nordpolskoldt."],
+  ["Tag et stykke kage med til din ven bagefter.","Kagelevering! Dejligt.","Et halvt stykke. Du spiste resten. Uartigt."]],
+];
+const T={
+ en:{title:'Naughty or Nice',h1:'Naughty <span>or</span> Nice',naughty:'Naughty',nice:'Nice',done:'Done',hint:'What would you say or do?',next:'Next',verdict:'See my verdict',
+  santa:'Santa: ',stampNice:'NICE!',stampNaughty:'NAUGHTY!',hoho:'Ho ho ho!',ledger:'Santa has his big ledger open.',
+  intro:n=>`${n} situations. Pick what you would say or do, and Santa stamps it NAUGHTY or NICE. Which list will you end up on?`,start:'START',
+  score:(s,m)=>`Score: ${s} of ${m}`,again:'Play again ↺',yt:'▶ More from Artificial Mic on YouTube',
+  foot:'Pick what you would say. Santa is watching. Made for Artificial Mic.',soundOn:'Sound on',soundOff:'Sound off',show:'Show mode',other:'Dansk',
+  showTip:'Keys 1, 2, 3 to answer, Enter for next, F for full screen, L for language',
+  v:[['NICE LIST!','Santa is loading your presents onto the sleigh right now.'],['ON THE FENCE','Santa is still deciding. Maybe do the dishes tonight?'],['NAUGHTY LIST!','Coal. Lots of coal. But there is still time to change!']]},
+ da:{title:'Uartig eller artig',h1:'Uartig <span>eller</span> artig',naughty:'Uartig',nice:'Artig',done:'Færdig',hint:'Hvad ville du sige eller gøre?',next:'Næste',verdict:'Se min dom',
+  santa:'Julemanden: ',stampNice:'ARTIG!',stampNaughty:'UARTIG!',hoho:'Ho ho ho!',ledger:'Julemanden har sin store bog åben.',
+  intro:n=>`${n} situationer. Vælg, hvad du ville sige eller gøre, så stempler julemanden det ARTIG eller UARTIG. Hvilken liste ender du på?`,start:'START',
+  score:(s,m)=>`Point: ${s} af ${m}`,again:'Spil igen ↺',yt:'▶ Mere fra Artificial Mic på YouTube',
+  foot:'Vælg, hvad du ville sige. Julemanden holder øje. Lavet til Artificial Mic.',soundOn:'Lyd til',soundOff:'Lyd fra',show:'Show-mode',other:'English',
+  showTip:'Tast 1, 2, 3 for at svare, Enter for næste, F for fuld skærm, L for sprog',
+  v:[['ARTIG-LISTEN!','Julemanden læsser dine gaver på kanen lige nu.'],['PÅ VIPPEN','Julemanden har ikke bestemt sig endnu. Måske du skulle tage opvasken i aften?'],['UARTIG-LISTEN!','Kul. Masser af kul. Men der er stadig tid til at blive bedre!']]}
+};
+const qsLang=new URLSearchParams(location.search).get('lang');
+let LANG=(qsLang==='da'||qsLang==='en')?qsLang:(localStorage.getItem('non-lang')||'en');
+let ALL=LANG==='da'?ALL_DA:ALL_EN;
+const L=()=>T[LANG];
+const VERDICT=[[.55,'var(--holly)'],[-.15,'#c08a00'],[-9,'var(--red)']];
 const ROUNDS=8;
 const $=id=>document.getElementById(id);
 const fig=$('fig'),card=$('card'),knob=$('knob');
-let S={screen:'start',i:0,score:0,picked:null,v:0,line:'',deck:[],log:[]};
+let S={screen:'start',i:0,score:0,picked:null,v:0,say:null,deck:[],log:[]};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function newGame(){
  const deck=shuffle(ALL.map((_,k)=>k)).slice(0,ROUNDS).map(k=>({k,order:shuffle([0,1,2])}));
- S={screen:'play',i:0,score:0,picked:null,v:0,line:'',deck,log:[]};
+ S={screen:'play',i:0,score:0,picked:null,v:0,say:null,deck,log:[]};
 }
 
 /* ---------- Sound (made in the browser, no music) ---------- */
@@ -268,7 +409,7 @@ function drawSanta(){
  // prop next to Santa: bells for nice, a lump of coal for naughty
  const px=cx+r*1.75,py=H*.8,ps=r*.5;
  const prop=S.screen==='play'&&S.picked!=null?(m>0?bellsSVG(px,py,ps):coalSVG(px,py,ps)):'';
- fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+ $('art').innerHTML=`<svg viewBox="0 0 ${W} ${H}">
  <circle cx="${W*.84}" cy="${H*.2}" r="${Math.min(W,H)*.09}" fill="#fff3c4" opacity=".9"/>
  ${sn}
  <path d="M0 ${H*.86} Q${W*.25} ${H*.78} ${W*.5} ${H*.86} T${W} ${H*.84} V${H} H0Z" fill="#e8f1ee"/>
@@ -304,39 +445,38 @@ new ResizeObserver(drawSanta).observe(fig);
 const stampIcon=nice=>nice?`<svg viewBox="-40 -50 80 80" aria-hidden="true"><circle cx="-12" cy="-12" r="16" fill="currentColor"/><circle cx="14" cy="-8" r="16" fill="currentColor"/></svg>`:`<svg viewBox="-34 -32 68 58" aria-hidden="true"><path d="M-30 6 L-22 -18 L-4 -28 L18 -22 L30 -4 L24 16 L0 22 L-20 18Z" fill="#26282b"/></svg>`;
 function setKnob(){knob.style.left=(50+S.score/(ROUNDS*2)*50)+'%'}
 function render(){
- $('round').textContent=S.screen==='play'?`${S.i+1} / ${ROUNDS}`:S.screen==='end'?'Done':'';
+ $('round').textContent=S.screen==='play'?`${S.i+1} / ${ROUNDS}`:S.screen==='end'?L().done:'';
  setKnob();drawSanta();
+ if(S.screen!=='play'||S.picked==null){const st=$('stamp');st.className='stamp';st.innerHTML=''}
  if(S.screen==='start')return renderStart();
  if(S.screen==='end')return renderEnd();
  const it=S.deck[S.i],q=ALL[it.k],p=S.picked;
  const opts=it.order.map((o,pos)=>`<button class="opt${p===o?' pick':''}" data-o="${o}" ${p!=null?'disabled':''}><span class="k">${pos+1}</span><span></span></button>`).join('');
- let stamp='';
- if(p!=null){const nice=S.v>0;stamp=`<div class="stamp ${nice?'nice':'naughty'}" id="stamp">${stampIcon(nice)}${nice?'NICE!':'NAUGHTY!'}</div>`}
- card.innerHTML=`${stamp}<p class="q"></p><p class="hint">What would you say or do?</p><div class="opts">${opts}</div><p class="say" id="say"></p>${p!=null?`<button class="next" id="next">${S.i<ROUNDS-1?'Next':'See my verdict'} →</button>`:''}`;
+ card.innerHTML=`<p class="q"></p><p class="hint">${L().hint}</p><div class="opts">${opts}</div><p class="say" id="say"></p>${p!=null?`<button class="next" id="next">${S.i<ROUNDS-1?L().next:L().verdict} →</button>`:''}`;
  card.querySelector('.q').textContent=q[0];
  card.querySelectorAll('.opt').forEach(b=>{b.lastChild.textContent=q[1+(+b.dataset.o)][0];b.onclick=()=>pick(+b.dataset.o)});
- $('say').textContent=p!=null?'Santa: '+S.line:'';
- const st=$('stamp');if(st)requestAnimationFrame(()=>st.classList.add('show'));
+ $('say').textContent=p!=null?L().santa+q[S.say[0]][S.say[1]]:'';
+ const st=$('stamp');if(p!=null){const nice=S.v>0,was=st.classList.contains('show');st.className='stamp '+(nice?'nice':'naughty')+(was?' show':'');st.innerHTML=stampIcon(nice)+'<span>'+(nice?L().stampNice:L().stampNaughty)+'</span>';if(!was)requestAnimationFrame(()=>requestAnimationFrame(()=>st.classList.add('show')))}
  const n=$('next');if(n){n.onclick=next;n.focus({preventScroll:true})}
 }
 function renderStart(){
- card.innerHTML=`<div class="start"><h2>Ho ho ho!</h2><p class="say" style="margin-top:0">Santa has his big ledger open.</p><p class="hint" style="margin-top:8px">${ROUNDS} situations. Pick what you would say or do, and Santa stamps it NAUGHTY or NICE. Which list will you end up on?</p><button class="next green" id="go">START</button></div>`;
+ card.innerHTML=`<div class="start"><h2>${L().hoho}</h2><p class="say" style="margin-top:0">${L().ledger}</p><p class="hint" style="margin-top:8px">${L().intro(ROUNDS)}</p><button class="next green" id="go">${L().start}</button></div>`;
  const g=$('go');g.onclick=()=>{ac();newGame();render()};g.focus({preventScroll:true});
 }
 function pick(o){
- if(S.picked!=null)return;const q=ALL[S.deck[S.i].k];let v,line;
- if(o===0){v=2;line=q[1][1]}else if(o===1){v=-2;line=q[2][1]}else{const nice=Math.random()<.5;v=nice?1:-1;line=nice?q[3][1]:q[3][2]}
- S.picked=o;S.v=v;S.line=line;S.score+=v;S.log.push([q[1+o][0],v]);
+ if(S.picked!=null)return;const q=ALL[S.deck[S.i].k];let v,say;
+ if(o===0){v=2;say=[1,1]}else if(o===1){v=-2;say=[2,1]}else{const nice=Math.random()<.5;v=nice?1:-1;say=[3,nice?1:2]}
+ S.picked=o;S.v=v;S.say=say;S.score+=v;S.log.push([S.deck[S.i].k,o,v]);
  render();fig.classList.remove('bump','shake');void fig.offsetWidth;fig.classList.add(v>0?'bump':'shake');
  v>0?jingle():bwomp();
 }
 function next(){if(S.i<ROUNDS-1){S.i++;S.picked=null;render()}else{S.screen='end';render();const pct=S.score/(ROUNDS*2);fanfare(pct>=VERDICT[0][0])}}
 function renderEnd(){
- const max=ROUNDS*2,pct=S.score/max,[,t,c,l]=VERDICT.find(x=>pct>=x[0]);
- card.innerHTML=`<div class="end"><h2 style="color:${c}"></h2><p class="say" id="endl"></p><p class="hint">Score: ${S.score} of ${max}</p><ul class="list" id="list"></ul><div class="row"><button class="next" id="again">Play again ↺</button><a class="yt" href="${YT}" target="_blank" rel="noopener">▶ More from Artificial Mic on YouTube</a></div></div>`;
- card.querySelector('h2').textContent=t;$('endl').textContent='Santa: '+l;
- $('list').innerHTML=S.log.map(x=>`<li><span class="dot" style="background:${x[1]>0?'var(--holly)':'var(--red)'}"></span><span></span></li>`).join('');
- [...$('list').children].forEach((li,i)=>li.lastChild.textContent=S.log[i][0]);
+ const max=ROUNDS*2,pct=S.score/max,vi=VERDICT.findIndex(x=>pct>=x[0]),c=VERDICT[vi][1],[t,l]=L().v[vi];
+ card.innerHTML=`<div class="end"><h2 style="color:${c}"></h2><p class="say" id="endl"></p><p class="hint">${L().score(S.score,max)}</p><ul class="list" id="list"></ul><div class="row"><button class="next" id="again">${L().again}</button><a class="yt" href="${YT}" target="_blank" rel="noopener">${L().yt}</a></div></div>`;
+ card.querySelector('h2').textContent=t;$('endl').textContent=l;
+ $('list').innerHTML=S.log.map(x=>`<li><span class="dot" style="background:${x[2]>0?'var(--holly)':'var(--red)'}"></span><span></span></li>`).join('');
+ [...$('list').children].forEach((li,i)=>li.lastChild.textContent=ALL[S.log[i][0]][1+S.log[i][1]][0]);
  const a=$('again');a.onclick=()=>{newGame();render()};a.focus({preventScroll:true});
 }
 
@@ -348,11 +488,15 @@ document.addEventListener('keydown',e=>{
  else if(k==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
  else if(k==='s')toggleShow();
  else if(k==='m')toggleSound();
+ else if(k==='l')toggleLang();
 });
 function toggleShow(){const on=!document.body.classList.contains('show');document.body.classList.toggle('show',on);$('showBtn').setAttribute('aria-pressed',on);if(on&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})}
-function toggleSound(){soundOn=!soundOn;localStorage.setItem('non-sound',soundOn?'on':'off');$('sndBtn').setAttribute('aria-pressed',soundOn);$('sndBtn').textContent=soundOn?'Sound on':'Sound off'}
+function toggleSound(){soundOn=!soundOn;localStorage.setItem('non-sound',soundOn?'on':'off');$('sndBtn').setAttribute('aria-pressed',soundOn);$('sndBtn').textContent=soundOn?L().soundOn:L().soundOff}
 $('showBtn').onclick=toggleShow;$('sndBtn').onclick=toggleSound;
-if(!soundOn){$('sndBtn').setAttribute('aria-pressed',false);$('sndBtn').textContent='Sound off'}
+if(!soundOn)$('sndBtn').setAttribute('aria-pressed',false);
+function applyLang(){const t=L();document.documentElement.lang=LANG;document.title=t.title;$('h1').innerHTML=t.h1;$('mN').textContent=t.naughty;$('mY').textContent=t.nice;$('footTxt').textContent=t.foot;$('sndBtn').textContent=soundOn?t.soundOn:t.soundOff;$('showBtn').textContent=t.show;$('showBtn').title=t.showTip;const b=$('langBtn');b.textContent=t.other;b.lang=LANG==='da'?'en':'da'}
+function toggleLang(){LANG=LANG==='da'?'en':'da';ALL=LANG==='da'?ALL_DA:ALL_EN;localStorage.setItem('non-lang',LANG);applyLang();render()}
+$('langBtn').onclick=toggleLang;applyLang();
 if(new URLSearchParams(location.search).has('show'))document.body.classList.add('show'),$('showBtn').setAttribute('aria-pressed',true);
 
 /* ---------- Falling snow ---------- */
